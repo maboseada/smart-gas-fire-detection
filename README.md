@@ -1,4 +1,3 @@
-<img width="868" height="1160" alt="WhatsApp Image 2026-05-22 at 2 23 39 AM" src="https://github.com/user-attachments/assets/b19991af-d327-4e8b-b3dc-f726abf6d66b" />
 [README.md](https://github.com/user-attachments/files/30246903/README.md)
 # 🛡️ Smart Gas & Fire Detection System (ESP32)
 
@@ -38,7 +37,7 @@ The **Smart Gas & Fire Detection System** is an embedded safety solution designe
 Unlike traditional passive alarms that only sound a buzzer, this system actively mitigates hazards by automatically triggering **PWM-controlled exhaust ventilation** proportional to the threat level, while hosting an **on-chip HTTP REST server** for live telemetry and remote manual control via web browser.
 
 ---
-
+<img width="868" height="1160" alt="WhatsApp Image 2026-05-22 at 2 23 39 AM" src="https://github.com/user-attachments/assets/b19991af-d327-4e8b-b3dc-f726abf6d66b" />
 ## ✨ Key Features
 
 - ⚡ **Dual Hazard Sensing**: Real-time analog gas concentration monitoring (MQ-2 / MQ-5) and digital infrared open-flame detection.
