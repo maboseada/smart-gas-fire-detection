@@ -1,3 +1,4 @@
+<img width="868" height="1160" alt="WhatsApp Image 2026-05-22 at 2 23 39 AM" src="https://github.com/user-attachments/assets/b19991af-d327-4e8b-b3dc-f726abf6d66b" />
 [README.md](https://github.com/user-attachments/files/30246903/README.md)
 # 🛡️ Smart Gas & Fire Detection System (ESP32)
 
