@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="ESP32 Smart Safety System – Real-time gas & fire monitoring with fan control dashboard." />
+  <meta name="theme-color" content="#0a0d14" />
+  <title>ESP32 Smart Safety System</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Preconnect for Google Fonts (used in style.css @import) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+</head>
+
+<body>
+
+  <div class="app-wrapper">
+
+    <!-- ── Header ──────────────────────────────────────────────────────── -->
+    <header class="header" role="banner">
+      <div class="header-brand">
+        <div class="brand-icon" aria-hidden="true">🛡️</div>
+        <div class="brand-text">
+          <h1>Smart Safety System</h1>
+          <p>ESP32 · Gas &amp; Fire Monitor</p>
+        </div>
+      </div>
+      <div class="header-status">
+        <span id="conn-dot" class="connection-dot" title="Connection status"></span>
+        <span id="conn-label" class="connection-label">Connecting…</span>
+        <span id="last-update" class="last-update">—</span>
+      </div>
+    </header>
+
+    <!-- ── Alert Banner ─────────────────────────────────────────────────── -->
+    <div id="alert-banner" class="alert-banner" role="alert" aria-live="assertive">
+      <span class="alert-icon">🚨</span>
+      <span id="alert-msg">Alert</span>
+    </div>
+
+    <!-- ── Sensor Readings ──────────────────────────────────────────────── -->
+    <p class="section-title">Live Sensor Readings</p>
+    <div class="sensors-grid">
+
+      <!-- Gas Sensor -->
+      <article id="gas-card" class="sensor-card gas" aria-label="Gas sensor reading">
+        <div class="card-header">
+          <div class="card-label">
+            <div class="card-icon" aria-hidden="true">💨</div>
+            <span class="card-label-text">Gas Level</span>
+          </div>
+          <span id="gas-badge" class="card-badge badge-safe">SAFE</span>
+        </div>
+
+        <div class="gas-value-row">
+          <span id="gas-value" class="gas-value" aria-live="polite">—</span>
+          <span id="gas-unit" class="gas-unit">ppm</span>
+        </div>
+
+        <div id="gas-bar-wrap" class="gas-bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="4095"
+          aria-valuenow="0">
+          <div id="gas-bar-fill" class="gas-bar-fill"></div>
+        </div>
+        <div class="gas-thresholds">
+          <span>0</span>
+          <span>Safe &lt;150</span>
+          <span>Warn &lt;300</span>
+          <span>1000</span>
+        </div>
+      </article>
+
+      <!-- Flame / Fire Sensor -->
+      <article id="fire-card" class="sensor-card fire" aria-label="Flame sensor status">
+        <div class="card-header">
+          <div class="card-label">
+            <div class="card-icon" aria-hidden="true">🔥</div>
+            <span class="card-label-text">Flame Sensor</span>
+          </div>
+          <span id="fire-badge" class="card-badge badge-safe">SAFE</span>
+        </div>
+
+        <div class="fire-status-display">
+          <div id="fire-ring" class="fire-ring" role="img" aria-label="Fire status indicator">
+            <span id="fire-emoji" aria-hidden="true">🛡️</span>
+          </div>
+          <p id="fire-text" class="fire-text" aria-live="polite">NO FIRE — SAFE</p>
+        </div>
+      </article>
+
+    </div><!-- /sensors-grid -->
+
+    <!-- ── Controls ─────────────────────────────────────────────────────── -->
+    <p class="section-title">System Controls</p>
+    <div class="controls-grid">
+
+      <!-- Mode Control -->
+      <div class="control-card" aria-label="Operation mode selector">
+        <div class="control-header">
+          <div class="control-title">
+            <span class="ctrl-icon">⚙️</span>
+            Operation Mode
+          </div>
+        </div>
+
+        <div class="mode-pill" role="group" aria-label="Choose AUTO or MANUAL mode">
+          <button id="btn-auto" class="mode-btn active-auto" aria-pressed="true">AUTO</button>
+          <button id="btn-manual" class="mode-btn" aria-pressed="false">MANUAL</button>
+        </div>
+
+        <br />
+
+        <div id="mode-description" class="mode-description">
+          <span>AUTO mode:</span> The system automatically controls the fan and alarm based on live sensor readings.
+        </div>
+      </div>
+
+      <!-- Fan Control -->
+      <div id="fan-control-wrap" class="control-card disabled-overlay" aria-label="Fan control panel">
+        <div class="control-header">
+          <div class="control-title">
+            <span class="ctrl-icon">🌀</span>
+            Fan Control
+          </div>
+        </div>
+
+        <!-- ON / OFF toggle -->
+        <div class="fan-toggle-row">
+          <div class="fan-toggle-label">
+            <span id="fan-spinner" class="fan-spinner" aria-hidden="true">🌀</span>
+            <div>
+              <span id="fan-state-text" class="fan-state-label">Fan OFF</span>
+              <span id="fan-sub-text" class="state-text">Idle</span>
+            </div>
+          </div>
+
+          <div class="toggle-wrap">
+            <label class="toggle-switch" for="fan-toggle" aria-label="Fan on/off toggle">
+              <input type="checkbox" id="fan-toggle" role="switch" aria-checked="false" />
+              <span class="toggle-track"></span>
+            </label>
+            <span class="toggle-label-text" aria-hidden="true">ON</span>
+          </div>
+        </div>
+
+        <!-- Speed Slider -->
+        <div class="speed-section">
+          <div class="speed-header">
+            <span class="speed-label">Fan Speed</span>
+            <div class="speed-value-display">
+              <span id="speed-number" class="speed-number">0</span>
+              <span class="speed-pct">%</span>
+            </div>
+          </div>
+
+          <input id="fan-speed-slider" class="speed-slider" type="range" min="0" max="100" value="0" step="5"
+            aria-label="Fan speed percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" />
+
+          <div class="speed-ticks" aria-hidden="true">
+            <span>0%</span>
+            <span>25%</span>
+            <span>50%</span>
+            <span>75%</span>
+            <span>100%</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /controls-grid -->
+
+    <!-- ── Status Bar ────────────────────────────────────────────────────── -->
+    <div class="status-bar" role="status" aria-label="System status summary">
+      <div class="stat-item">
+        <span class="stat-dot purple"></span>
+        <span class="stat-label">Mode:</span>
+        <span id="stat-mode" class="stat-val">AUTO</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-dot green"></span>
+        <span class="stat-label">Fan:</span>
+        <span id="stat-fan" class="stat-val">OFF</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-dot blue"></span>
+        <span class="stat-label">Gas Level:</span>
+        <span id="stat-gas-level" class="stat-val">SAFE</span>
+      </div>
+    </div>
+
+  </div><!-- /app-wrapper -->
+
+  <!-- ── Toast Notifications ──────────────────────────────────────────── -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
